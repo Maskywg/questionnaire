@@ -52,13 +52,13 @@
         }
     </style>
 </head>
-<body class="antialiased text-gray-800 min-h-screen flex items-center justify-center p-4 relative">
+<body class="antialiased text-gray-800 min-h-screen flex flex-col items-center justify-center p-4 relative">
 
     <!-- 3D 背景畫布 -->
     <canvas id="bg-canvas"></canvas>
 
     <!-- 將表單容器加上毛玻璃半透明效果與相對定位，使其浮在 3D 背景之上 -->
-    <div class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden my-8 relative z-10 border border-white/50">
+    <div class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden mt-8 mb-4 relative z-10 border border-white/50">
         <!-- Header -->
         <div class="bg-gradient-to-r from-golden-500 to-golden-600 p-8 text-white text-center">
             <div class="inline-block p-3 bg-white/20 rounded-full mb-4 backdrop-blur-sm">
@@ -228,6 +228,12 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- 創作者署名區塊 -->
+    <div class="mb-6 text-sm text-gray-600 z-10 relative font-medium backdrop-blur-sm bg-white/40 px-5 py-2 rounded-full border border-white/30 shadow-sm flex items-center gap-2">
+        <i class="fas fa-paint-brush text-golden-500"></i>
+        <span>Masky Wang 製作</span>
     </div>
 
     <script>
