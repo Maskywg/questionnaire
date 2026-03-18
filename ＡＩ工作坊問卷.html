@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>「黃金組合」課前問卷調查</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Three.js 核心庫來製作 3D 背景 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        golden: {
+                            50: '#fdf8ea',
+                            100: '#fdf0cb',
+                            200: '#fbe29d',
+                            300: '#f9ce64',
+                            400: '#f6b731',
+                            500: '#f19b13',
+                            600: '#d77b0c',
+                            700: '#b25a0e',
+                            800: '#904612',
+                            900: '#773a12',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            /* 移除了原本的點狀背景，讓 3D 動畫更純淨 */
+        }
+        /* 3D 背景畫布設定 */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none; /* 讓滑鼠點擊可以穿透畫布，不會阻擋表單填寫 */
+        }
+        .custom-radio:checked + div {
+            border-color: #f19b13;
+            background-color: #fdf8ea;
+            color: #d77b0c;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800 min-h-screen flex items-center justify-center p-4 relative">
+
+    <!-- 3D 背景畫布 -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- 將表單容器加上毛玻璃半透明效果與相對定位，使其浮在 3D 背景之上 -->
+    <div class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden my-8 relative z-10 border border-white/50">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-golden-500 to-golden-600 p-8 text-white text-center">
+            <div class="inline-block p-3 bg-white/20 rounded-full mb-4 backdrop-blur-sm">
+                <i class="fas fa-crown text-3xl text-golden-100"></i>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">「黃金組合」課前問卷調查</h1>
+            <p class="text-golden-50 opacity-90">為了提供您最適合的教學內容，請協助填寫以下問卷，讓我更了解您的需求！</p>
+        </div>
+
+        <!-- Form -->
+        <div class="p-8">
+            <form id="survey-form" name="submit-to-google-sheet" class="space-y-6">
+                
+                <!-- Question 1: Name -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">1. 您的姓名或暱稱 <span class="text-red-500">*</span></label>
+                    <input type="text" name="name" required placeholder="請輸入您的稱呼" 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-golden-500 focus:border-golden-500 transition-colors outline-none">
+                </div>
+
+                <!-- Question 2: AI Usage -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">2. 您平常有在使用 AI 工具嗎？（例如 ChatGPT 等） <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useAI" value="每天使用" class="custom-radio sr-only" required>
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">每天使用</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useAI" value="偶爾使用" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">偶爾使用</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useAI" value="聽過沒用過" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">聽過沒用過</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useAI" value="完全沒接觸" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">完全沒接觸</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 3: Gemini Usage -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">3. 您之前有使用過 Gemini (Google 的 AI 助手) 嗎？ <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useGemini" value="經常使用" class="custom-radio sr-only" required>
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">經常使用</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useGemini" value="用過幾次" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">用過幾次</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useGemini" value="完全沒用過" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">完全沒用過</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 4: Perplexity Usage -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">4. 您之前有使用過 Perplexity (AI 搜尋引擎) 嗎？ <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="usePerplexity" value="經常使用" class="custom-radio sr-only" required>
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">經常使用</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="usePerplexity" value="用過幾次" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">用過幾次</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="usePerplexity" value="完全沒用過" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">完全沒用過</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 5: NotebookLM Usage -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">5. 您之前有使用過 NotebookLM (AI 筆記與研究助手) 嗎？ <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useNotebookLM" value="經常使用" class="custom-radio sr-only" required>
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">經常使用</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useNotebookLM" value="用過幾次" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">用過幾次</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="useNotebookLM" value="完全沒用過" class="custom-radio sr-only">
+                            <div class="text-center px-2 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <span class="block font-bold mb-1">完全沒用過</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 6: Search Behavior -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">6. 當遇到問題想了解時，您通常會如何去搜尋資料？ <span class="text-red-500">*</span></label>
+                    <textarea name="searchMethod" rows="3" required placeholder="例如：我都直接Google關鍵字、我會問ChatGPT、會去YouTube找教學影片..." 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-golden-500 focus:border-golden-500 transition-colors outline-none resize-none"></textarea>
+                </div>
+
+                <!-- Question 7: Expectation -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">7. 你對這次教學有何期待？ <span class="text-red-500">*</span></label>
+                    <textarea name="expectation" rows="3" required placeholder="請簡單描述您的期望或想學到的內容..." 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-golden-500 focus:border-golden-500 transition-colors outline-none resize-none"></textarea>
+                </div>
+
+                <!-- Question 8: Research Topic -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">8. 你現階段有想要研究某個主題嗎？請寫出想法 <span class="text-red-500">*</span></label>
+                    <textarea name="researchTopic" rows="3" required placeholder="例如：我想研究如何用 AI 輔助資料整理、或是某個特定的專業領域..." 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-golden-500 focus:border-golden-500 transition-colors outline-none resize-none"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4">
+                    <button type="submit" id="submit-btn" 
+                        class="w-full bg-golden-500 hover:bg-golden-600 text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all flex justify-center items-center gap-2">
+                        <span>送出問卷</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Success Message (Hidden by default) -->
+            <div id="success-message" class="hidden text-center py-12">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 text-green-500 rounded-full mb-4">
+                    <i class="fas fa-check text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">送出成功！</h2>
+                <p class="text-gray-600 mb-6">非常感謝您的填寫，期待在課程中與您相見！</p>
+                <button onclick="window.location.reload()" class="text-golden-600 hover:text-golden-700 font-semibold underline">
+                    再填寫一份
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️⚠️⚠️ 注意：請將下方的 URL 替換成你部署 Google Apps Script 後獲得的「網頁應用程式網址」 ⚠️⚠️⚠️
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzL_epLg80kRogS5AVBiu24XMQwJ4ISX1xGHCSNdHCPj-mX4f6zRACuZQ0qtQbv1k-E5Q/exec';
+        
+        const form = document.forms['submit-to-google-sheet'];
+        const submitBtn = document.getElementById('submit-btn');
+        const successMessage = document.getElementById('success-message');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            
+            // 檢查是否已經替換網址
+            if(scriptURL === '請在這裡貼上你的_APP_SCRIPT_URL') {
+                alert('系統提示：尚未設定 Google Apps Script 網址，請開發者修改原始碼中的 scriptURL 變數。');
+                return;
+            }
+
+            // 按鈕顯示載入中
+            const originalBtnContent = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>資料送出中...</span>';
+            submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+            fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+                .then(response => {
+                    console.log('Success!', response);
+                    // 隱藏表單，顯示成功訊息
+                    form.classList.add('hidden');
+                    successMessage.classList.remove('hidden');
+                })
+                .catch(error => {
+                    console.error('Error!', error.message);
+                    alert('抱歉，發生了一點錯誤，請稍後再試！');
+                    // 恢復按鈕狀態
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnContent;
+                    submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                });
+        });
+
+        // ==========================================
+        // 3D 背景動畫邏輯 (Three.js)
+        // ==========================================
+        window.addEventListener('load', init3DBackground);
+
+        function init3DBackground() {
+            const canvas = document.getElementById('bg-canvas');
+            const scene = new THREE.Scene();
+            
+            // 相機設定
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 15;
+
+            // 渲染器設定 (alpha: true 讓背景透明，透出原本 CSS 的底色)
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio); // 支援高畫質螢幕
+
+            // 建立黃金幾何物體群組 (代表「組合」與「節點」)
+            const group = new THREE.Group();
+            scene.add(group);
+
+            // 使用二十面體代表 AI 節點，帶有黃金線條
+            const geometry = new THREE.IcosahedronGeometry(1, 0); 
+            const material = new THREE.MeshBasicMaterial({ 
+                color: 0xf19b13, // 黃金色
+                wireframe: true, 
+                transparent: true, 
+                opacity: 0.25 
+            });
+
+            // 隨機生成 60 個飄浮節點
+            for (let i = 0; i < 60; i++) {
+                const mesh = new THREE.Mesh(geometry, material);
+                
+                // 隨機散佈位置
+                mesh.position.x = (Math.random() - 0.5) * 50;
+                mesh.position.y = (Math.random() - 0.5) * 50;
+                mesh.position.z = (Math.random() - 0.5) * 30;
+                
+                // 隨機初始旋轉角度
+                mesh.rotation.x = Math.random() * Math.PI;
+                mesh.rotation.y = Math.random() * Math.PI;
+                
+                // 隨機大小
+                const scale = Math.random() * 1.2 + 0.3;
+                mesh.scale.set(scale, scale, scale);
+                
+                // 儲存每個節點的專屬旋轉速度
+                mesh.userData = {
+                    rotSpeedX: (Math.random() - 0.5) * 0.01,
+                    rotSpeedY: (Math.random() - 0.5) * 0.01
+                };
+                
+                group.add(mesh);
+            }
+
+            // 動畫迴圈
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // 整個群組緩慢旋轉
+                group.rotation.x += 0.0005;
+                group.rotation.y += 0.001;
+                
+                // 個別節點各自旋轉
+                group.children.forEach(child => {
+                    child.rotation.x += child.userData.rotSpeedX;
+                    child.rotation.y += child.userData.rotSpeedY;
+                });
+
+                renderer.render(scene, camera);
+            }
+            animate(); // 開始動畫
+
+            // 視窗縮放時自動調整畫布大小，避免變形
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+    </script>
+</body>
+</html>
